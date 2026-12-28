@@ -413,6 +413,10 @@ RCT_EXPORT_METHOD(disconnectSFTP:(nonnull NSString*)key) {
     SSHClient* client = [self clientForKey:key];
     if (client && client._sftpSession) {
         [client._sftpSession disconnect];
+        // JS disconnect() reaches this method twice: directly, then through the native
+        // disconnect: below. NMSFTP keeps its pointer after libssh2 frees the session,
+        // so drop our reference to make the second call do nothing.
+        client._sftpSession = nil;
     }
 }
 
